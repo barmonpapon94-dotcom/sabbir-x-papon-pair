@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SABBIR X PAPON | Cyber Pairing Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, monospace, sans-serif; }
+    body { background: #05080f; background-image: radial-gradient(circle at 50% 0%, #0d2137 0%, #05080f 70%); color: #e2e8f0; min-height: 100vh; display: flex; justify-content: center; padding: 24px 14px; }
+    .cyber-card { width: 100%; max-width: 430px; background: rgba(10, 16, 28, 0.92); border: 1px solid rgba(0, 240, 255, 0.28); border-radius: 22px; padding: 26px 20px; box-shadow: 0 0 35px rgba(0, 240, 255, 0.14); position: relative; }
+    .logo-ring { width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px; padding: 3px; background: linear-gradient(135deg, #00f0ff, #25d366); box-shadow: 0 0 22px rgba(0, 240, 255, 0.45); }
+    .logo-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .badge-sec { text-align: center; font-size: 11px; letter-spacing: 2px; color: #00f0ff; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { text-align: center; font-size: 25px; font-weight: 800; letter-spacing: 1px; background: linear-gradient(90deg, #00f0ff, #25d366); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+    .sub { text-align: center; color: #94a3b8; font-size: 13.5px; margin-bottom: 20px; }
+    .srv-box { background: #0b1322; border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 14px; padding: 14px; margin-bottom: 14px; cursor: pointer; }
+    .srv-head { display: flex; justify-content: space-between; align-items: center; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #25d366; box-shadow: 0 0 8px #25d366; margin-right: 5px; }
+    .srv-drop { max-height: 180px; overflow-y: auto; display: none; margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+    .srv-drop.open { display: block; }
+    .srv-row { display: flex; justify-content: space-between; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; }
+    .srv-row:hover { background: rgba(0, 240, 255, 0.1); }
+    .info-cyber { background: rgba(0, 240, 255, 0.06); border-left: 3px solid #00f0ff; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
+    label { display: block; font-size: 13px; color: #00f0ff; margin-bottom: 7px; font-weight: 600; }
+    .inp-field { display: flex; align-items: center; gap: 10px; background: #070d19; border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 12px; padding: 0 14px; height: 48px; }
+    .inp-field input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 15.5px; }
+    .hint { font-size: 11.5px; color: #64748b; margin: 7px 0 16px; }
+    .gen-btn { width: 100%; height: 50px; border: none; border-radius: 12px; background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; font-size: 15.5px; font-weight: 700; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 114, 255, 0.4); }
+    .gen-btn:disabled { opacity: 0.6; }
+    .code-panel { margin-top: 16px; background: #070d19; border: 1px dashed #25d366; border-radius: 14px; padding: 15px; text-align: center; }
+    .pair-val { font-size: 25px; font-weight: 800; letter-spacing: 3px; color: #25d366; margin: 8px 0; }
+    .wa-contact { margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; background: rgba(37, 211, 102, 0.12); border: 1px solid rgba(37, 211, 102, 0.35); color: #25d366; text-decoration: none; padding: 12px; border-radius: 14px; font-weight: 700; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="cyber-card">
+    <div class="logo-ring">
+      <img src="https://i.postimg.cc/XqdtpG9p/IMG-20261215-WA0072.jpg" alt="SABBIR X PAPON" />
+    </div>
+    <div class="badge-sec">🛡️ CYBER SECURITY NODE • 24/7</div>
+    <h1>SABBIR X PAPON</h1>
+    <div class="sub">Global Multi-Device Pairing Portal</div>
+
+    <div class="srv-box" onclick="document.getElementById('srvDrop').classList.toggle('open')">
+      <div class="srv-head">
+        <div>
+          <div style="font-weight:700; font-size:15px;" id="srvTitle">Server 1 (Global Cloud)</div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:3px;"><i class="dot"></i>Active: 47 • Limit: 47/50</div>
+        </div>
+        <span style="color:#00f0ff; font-size:13px;">▼ Select</span>
+      </div>
+      <div class="srv-drop" id="srvDrop"></div>
+    </div>
+
+    <div class="info-cyber">
+      <b>🔐 Encrypted Quick Setup:</b> Select any server (1–100) and enter your WhatsApp number with country code to generate a live pairing code from any country.
+    </div>
+
+    <label>WHATSAPP NUMBER (ANY COUNTRY)</label>
+    <div class="inp-field">
+      <span>🌐</span>
+      <input id="waNum" type="tel" placeholder="880175752xxxx / 60117378xxxx" />
+    </div>
+    <div class="hint">Include country code without + (e.g., 880 for BD, 60 for MY, 91 for IN)</div>
+
+    <button class="gen-btn" id="genBtn" onclick="getCode()">⚡ GENERATE PAIR CODE</button>
+
+    <div class="code-panel">
+      <div style="font-size:12.5px; color:#94a3b8;" id="statusMsg">Encrypted pairing code will appear here</div>
+      <div class="pair-val" id="codeOut" style="display:none;"></div>
+      <button id="copyBtn" style="display:none; background:#25d366; color:#05080f; border:none; padding:6px 16px; border-radius:8px; font-weight:700; cursor:pointer;" onclick="navigator.clipboard.writeText(document.getElementById('codeOut').innerText); this.innerText='✅ COPIED'">COPY CODE</button>
+    </div>
+
+    <a class="wa-contact" href="https://wa.me" target="_blank">
+      <svg width="22" height="22" fill="#25d366" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+      <span>Contact Support: +60 11-7378 9004</span>
+    </a>
+  </div>
+
+  <script>
+    // ২৪/৭ ক্লাউড ব্যাকএন্ড URL (Render/Koyeb লিংক পেলে এখানে বসাবেন)
+    const BACKEND_URL = "";
+
+    const drop = document.getElementById('srvDrop');
+    for (let i = 1; i <= 100; i++) {
+      const d = document.createElement('div');
+      d.className = 'srv-row';
+      d.innerHTML = '<span>Server ' + i + '</span><span style="color:#25d366;">Online</span>';
+      d.onclick = (e) => {
+        e.stopPropagation();
+        document.getElementById('srvTitle').innerText = 'Server ' + i + ' (Global Cloud)';
+        drop.classList.remove('open');
+      };
+      drop.appendChild(d);
+    }
+
+    async function getCode() {
+      const num = document.getElementById('waNum').value.trim();
+      if (!num) return alert('Enter WhatsApp number with country code!');
+      const btn = document.getElementById('genBtn');
+      btn.disabled = true;
+      btn.innerText = '⏳ ENCRYPTING & CONNECTING...';
+      document.getElementById('statusMsg').innerText = 'Connecting to WhatsApp Multi-Device Cloud...';
+      document.getElementById('codeOut').style.display = 'none';
+      document.getElementById('copyBtn').style.display = 'none';
+
+      try {
+        const apiBase = BACKEND_URL || window.location.origin;
+        const res = await fetch(apiBase + '/api/pair?number=' + encodeURIComponent(num));
+        const data = await res.json();
+        if (data.code) {
+          document.getElementById('statusMsg').innerText = 'Link Device > Link with phone number instead:';
+          const co = document.getElementById('codeOut');
+          co.innerText = data.code;
+          co.style.display = 'block';
+          document.getElementById('copyBtn').style.display = 'inline-block';
+        } else {
+          document.getElementById('statusMsg').innerText = '❌ ' + (data.error || 'Error generating code');
+        }
+      } catch (e) {
+        document.getElementById('statusMsg').innerText = '❌ Backend server offline. Connect Render/Koyeb URL.';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '⚡ GENERATE PAIR CODE';
+      }
+    }
+  </script>
+</body>
+</html>
