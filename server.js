@@ -3,7 +3,14 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const pino = require('pino');
-const { default: makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers, DisconnectReason } = require('@whiskeysockets/baileys');
+const {
+  default: makeWASocket,
+  useMultiFileAuthState,
+  fetchLatestBaileysVersion,
+  makeCacheableSignalKeyStore,
+  Browsers,
+  DisconnectReason
+} = require('@whiskeysockets/baileys');
 
 const app = express();
 app.use(cors());
@@ -12,6 +19,14 @@ app.use(express.static(__dirname));
 const SESS_ROOT = path.join(__dirname, 'sessions');
 if (!fs.existsSync(SESS_ROOT)) fs.mkdirSync(SESS_ROOT, { recursive: true });
 
+function normalizePhone(raw) {
+  let n = String(raw || '').replace(/[^0-9]/g, '');
+  if (n.startsWith('01') && n.length === 11) n = '88' + n;
+  if (n.startsWith('8800')) n = '880' + n.slice(4);
+  if (n.startsWith('600')) n = '60' + n.slice(3);
+  return n;
+}
+
 async function startBotSession(cleanNum, fresh = false) {
   const dir = path.join(SESS_ROOT, cleanNum);
   if (fresh && fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
@@ -19,18 +34,25 @@ async function startBotSession(cleanNum, fresh = false) {
 
   const { state, saveCreds } = await useMultiFileAuthState(dir);
   const { version } = await fetchLatestBaileysVersion();
+  const logger = pino({ level: 'silent' });
 
   const sock = makeWASocket({
     version,
-    logger: pino({ level: 'silent' }),
+    logger,
     printQRInTerminal: false,
-    browser: Browsers.macOS('Desktop'),
-    auth: state,
+    browser: Browsers.ubuntu('Chrome'),
+    auth: {
+      creds: state.creds,
+      keys: makeCacheableSignalKeyStore(state.keys, logger)
+    },
     syncFullHistory: false,
-    markOnlineOnConnect: true
+    markOnlineOnConnect: true,
+    connectTimeoutMs: 60000,
+    keepAliveIntervalMs: 25000
   });
 
   sock.ev.on('creds.update', saveCreds);
+
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (connection === 'open') {
       try {
@@ -58,17 +80,17 @@ async function startBotSession(cleanNum, fresh = false) {
 }
 
 app.get('/api/pair', async (req, res) => {
-  const num = String(req.query.number || '').replace(/[^0-9]/g, '');
+  const num = normalizePhone(req.query.number);
   if (num.length < 10 || num.length > 15) {
-    return res.status(400).json({ error: 'Enter valid number with country code (e.g. 88017XXXXXXXX)' });
+    return res.status(400).json({ error: 'Invalid number! Use country code (e.g. 88017XXXXXXXX)' });
   }
   try {
     const sock = await startBotSession(num, true);
-    await new Promise(r => setTimeout(r, 3000));
+    await new Promise(r => setTimeout(r, 3500));
     const code = await sock.requestPairingCode(num);
     res.json({ code: code?.match(/.{1,4}/g)?.join('-') || code });
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Pairing failed, retry after 1 minute' });
+    res.status(500).json({ error: err.message || 'Server busy, wait 1 minute and retry.' });
   }
 });
 
