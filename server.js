@@ -18,12 +18,25 @@ app.use(cors());
 app.use(express.static(__dirname));
 
 const LOGO_URL = 'https://postimg.cc';
+const SELF_URL = 'https://onrender.com';
 const SESS_ROOT = path.join(__dirname, 'sessions');
 if (!fs.existsSync(SESS_ROOT)) fs.mkdirSync(SESS_ROOT, { recursive: true });
 
 const powerOffSet = new Set();
 const secretVault = new Map();
 const psychoTimers = new Map();
+
+// Render Env থেকে পার্মানেন্ট সেশন রিস্টোর করা (যাতে রিস্টার্ট হলেও বট অফ না হয়)
+if (process.env.PERMANENT_SESSION_JSON && process.env.PERMANENT_NUMBER) {
+  try {
+    const pDir = path.join(SESS_ROOT, process.env.PERMANENT_NUMBER);
+    fs.mkdirSync(pDir, { recursive: true });
+    const credsFile = path.join(pDir, 'creds.json');
+    if (!fs.existsSync(credsFile)) {
+      fs.writeFileSync(credsFile, Buffer.from(process.env.PERMANENT_SESSION_JSON, 'base64').toString('utf8'));
+    }
+  } catch (e) {}
+}
 
 function normalizePhone(raw) {
   let n = String(raw || '').replace(/[^0-9]/g, '');
@@ -47,127 +60,53 @@ function getMenuDashboard() {
   return `◢◤⚡ 𝐒𝐀𝐁𝐁𝐈𝐑 𝐗 𝐏𝐀𝐏𝐎𝐍 ⚡◥◣
 ╭─「 🛠️ 𝐓𝐎𝐎𝐋𝐒 𝐃𝐀𝐒𝐇𝐁𝐎𝐀𝐑𝐃 」
 │ 👑 𝐎𝐰𝐧𝐞𝐫  : 𝐏𝐀𝐏𝐎𝐍 𝐗 𝐒𝐀𝐁𝐁𝐈𝐑
-│ ⚡ 𝐁𝐎𝐓    : 𝟐𝟒/𝟕 𝐂𝐋𝐎𝐔𝐃 𝐏𝐔𝐁𝐋!𝐂
+│ ⚡ 𝐁𝐎𝐓    : 𝟐𝟒/𝟕 𝐍𝐄𝐕𝐄𝐑 𝐒𝐋𝐄𝐄𝐏
 ╰───────────────────────
-
-📂 *Jekono tools-er naam likhe pathan:*
 
 ❖ ━━ 💎 𝐕𝐈𝐏 & 𝐄𝐗𝐂𝐋𝐔𝐒𝐈𝐕𝐄 ━━ ❖
 ◈ *.allmenu* — Sob command-er bistarito Banglish guide
-◈ *.secretops* — Secret Lock, FakeChat & ReadMore
-◈ *.ownertools* — Supreme Owner VIP Control
+◈ *.sessionbackup* — Permanent 24/7 session key nite
+◈ *.ping* — Check 24/7 Cloud Bot Speed
+◈ *.off / .on* — Lock/Unlock your device bot
 
-❖ ━━ ⚡ 𝐅𝐔𝐍, 𝐏𝐑𝐀𝐍𝐊 & 𝐕𝐈𝐏 ━━ ❖
-◈ *.animtools* — Angry, Love, Bomb, Ghost & Hack
-◈ *.ultrafeatures* — Psycho Prank & AutoVault
-◈ *.viptools* — FakeChat, ReadMore & Scheduler
-◈ *.impress chokh* — 5s por por romantic chokh impress
+❖ ━━ 🕌 𝐈𝐒𝐋𝐀𝐌𝐈𝐂 & 🕉️ 𝐒𝐀𝐍𝐀𝐓𝐀𝐍𝐈 ━━ ❖
+◈ *.namaz* [city] | *.hadith* | *.ayat* | *.dua* | *.zakat*
+◈ *.gita* | *.mantra* | *.krishna* | *.aarti* | *.puja*
 
-❖ ━━ 🎵 𝐌𝐄𝐃𝐈𝐀, 𝐀𝐈 & 𝐃𝐎𝐖𝐍𝐋𝐎𝐀𝐃 ━━ ❖
-◈ *.dltools* — Music (.ms), Lyrics (.ly), YT, TT & FB
-◈ *.aitools* — Smart AI (.ai), Voice (.tts) & Translate (.tr)
-◈ *.mediatools* — ViewOnce (.vv/.vv2) & Sticker (.s)
+❖ ━━ 🔥 𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄 & ✨ 𝐅𝐔𝐍 ━━ ❖
+◈ *.ffid* | *.ffsensi* | *.ffname* | *.ffbooyah* | *.fftips*
+◈ *.impress chokh* | *.angry* | *.loveanim* | *.bomb* | *.hack*
+◈ *.ai* | *.tts* | *.tr* | *.vv* | *.tagall* | *.spin*
 
-❖ ━━ 🌐 𝐑𝐄𝐋𝐈𝐆𝐈𝐎𝐍, 𝐅𝐅 & 𝐆𝐑𝐎𝐔𝐏 ━━ ❖
-◈ *.islamictools* — Namaz, Hadith, Ayat, Dua & Zakat
-◈ *.sanatanitools* — Gita, Mantra, Krishna, Aarti & Puja
-◈ *.fftools* — Free Fire ID, Sensi, Name & Booyah
-◈ *.grouptools* — Tagall, Hidetag, Kick, Promote & Link
-◈ *.gametools* — Spin, Quiz, Truth/Dare, Love & RPS
-
-🔒 *𝐎𝐰𝐧𝐞𝐫:* .off / .on | .ping | .owner
 > *© POWERED BY ☣️SABBIR X PAPON☣️*`;
 }
 
 function getFullAllMenu() {
   const raw = `◢◤⚡ 𝐒𝐀𝐁𝐁𝐈𝐑 𝐗 𝐏𝐀𝐏𝐎𝐍 ⚡◥◣
 ◈ 𝐎𝐰𝐧𝐞𝐫 : 𝐏𝐀𝐏𝐎𝐍 𝐗 𝐒𝐀𝐁𝐁𝐈𝐑
-◈ 𝐁𝐎𝐓    : 𝐏𝐔𝐁𝐋!𝐂 (𝟐𝟒/𝟕 𝐂𝐋𝐎𝐔𝐃)
+◈ 𝐁𝐎𝐓    : 𝐏𝐔𝐁𝐋!𝐂 (𝟐𝟒/𝟕 𝐍𝐄𝐕𝐄𝐑 𝐒𝐋𝐄𝐄𝐏)
 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
 
 ❖ ━━ 🎵 𝟏. 𝐌𝐔𝐒𝐈𝐂 & 𝐕𝐈𝐃𝐄𝐎 ━━ ❖
-➤ *.ms* [gaan/link]
-   ↳ Gaaner line ba link dile artist name ar link dibe.
-➤ *.ly* [gaaner naam]
-   ↳ Jekono gaaner full lyrics Bangla translation o emoji diye dibe.
-➤ *.yt / .tt / .fb / .ig* [link]
-   ↳ Video link dile direct download option dibe.
-➤ *.song / .spotify* [naam]
-   ↳ MP3 gaan search kore pathabe.
+➤ *.ms / .song / .ly* [naam] — Gaan o lyrics search korbe.
+➤ *.yt / .tt / .fb / .ig* [link] — Video link dile download dibe.
 
 ❖ ━━ 🕌 𝟐. 𝐈𝐒𝐋𝐀𝐌𝐈𝐂 𝐓𝐎𝐎𝐋𝐒 ━━ ❖
-➤ *.namaz* [city]
-   ↳ Ajker 5 waqt namazer sothik somoy dekhabo (Ex: .namaz Dhaka).
-➤ *.hadith*
-   ↳ Sahih Bukhari theke pabitra hadith o ortho pathabe.
-➤ *.ayat*
-   ↳ Pabitra Quran-er ayat o Bangla ortho dekhabo.
-➤ *.dua*
-   ↳ Protidiner proyojoniyo dua o amol dibe.
-➤ *.zakat* [taka]
-   ↳ Apnar sompottir zakat hisab kore dibe.
+➤ *.namaz* [city] — Ajker 5 waqt namazer somoy dekhabo.
+➤ *.hadith / .ayat / .dua / .zakat* — Islamic info o zakat hisab.
 
 ❖ ━━ 🕉️ 𝟑. 𝐒𝐀𝐍𝐀𝐓𝐀𝐍𝐈 𝐓𝐎𝐎𝐋𝐒 ━━ ❖
-➤ *.gita / .shloka*
-   ↳ Srimad Bhagavad Gita-r 18 adhyay theke shloka o ortho dibe.
-➤ *.mantra*
-   ↳ Gayatri mantra, Mahamrityunjaya mantra o shanti mantra dibe.
-➤ *.krishna*
-   ↳ Bhagavan Sri Krishner upodesh o pabitra bani pathabe.
-➤ *.aarti*
-   ↳ Sri Krishna o Ma Durgar aarti ebong pranam mantra dibe.
-➤ *.puja / .ekadashi*
-   ↳ Sanatani panjika, ekadashi broto o puja-parboner info dibe.
+➤ *.gita / .shloka / .mantra / .krishna / .aarti / .puja* — Sanatani shloka o bani.
 
 ❖ ━━ 🔥 𝟒. 𝐅𝐑𝐄𝐄 𝐅𝐈𝐑𝐄 𝐓𝐎𝐎𝐋𝐒 ━━ ❖
-➤ *.ffid* [UID]
-   ↳ Free Fire UID dile player profile o server info dekhabo.
-➤ *.ffsensi*
-   ↳ One-tap headshot ar fast movement-er best sensitivity dibe.
-➤ *.ffname* [naam]
-   ↳ Stylish symbol diye pro Free Fire ID name baniye dibe.
-➤ *.ffbooyah* [naam]
-   ↳ Squad-er jonno Booyah MVP celebration card banabe.
-➤ *.fftips*
-   ↳ Rank push ar gloo-wall headshot-er pro tips dibe.
+➤ *.ffid* [UID] | *.ffsensi* | *.ffname* [naam] | *.ffbooyah* | *.fftips*
 
-❖ ━━ 🖼️ 𝟓. 𝐒𝐓𝐈𝐂𝐊𝐄𝐑 & 𝐌𝐄𝐃𝐈𝐀 ━━ ❖
-➤ *.s / .sticker*
-   ↳ Chobite reply diye likhle sticker banabe.
-➤ *.vv / .vv2*
-   ↳ Ekbar dekhar (View Once) photo/video unlock korbe.
+❖ ━━ 👻 𝟓. 𝐏𝐑𝐀𝐍𝐊, 𝐀𝐈 & 𝐕𝐈𝐏 ━━ ❖
+➤ *.angry / .loveanim / .bomb / .ghost / .hack / .psycho*
+➤ *.secret* 1234 | msg (*.unlock* 1234) | *.vv* | *.vv2*
+➤ *.ai* [proshno] | *.tts* [lekha] | *.tr* [lekha] | *.tagall*
+➤ *.impress chokh* @user | *.sessionbackup* | *.off / .on*
 
-❖ ━━ 👻 𝟔. 𝐏𝐑𝐀𝐍𝐊 & 𝐀𝐍𝐈𝐌𝐀𝐓𝐈𝐎𝐍 ━━ ❖
-➤ *.angry / .loveanim / .bomb / .ghost*
-   ↳ Message pathiye live edit kore rag, love, bomb blast ar bhuter animation dekhabo.
-➤ *.hack* @user
-   ↳ Target user-er naam diye fake hacking live edit prank dekhabo.
-➤ *.psycho* @user (Off korte *.stoppsycho*)
-   ↳ Tana 1 minute Typing o Recording dekhiye prank korbe.
-➤ *.fakechat* @user | or kotha | uttor
-   ↳ Fake reply prank message banabe.
-➤ *.readmore* shurur kotha | lukanor kotha
-   ↳ Read more button-wala secret message banabe.
-
-❖ ━━ 🔐 𝟕. 𝐒𝐄𝐂𝐔𝐑𝐈𝐓𝐘 & 𝐕𝐈𝐏 ━━ ❖
-➤ *.secret* 1234 | gopon kotha (*.unlock* 1234)
-   ↳ Password locked message pathabe, ja unlock korle pora jabe.
-➤ *.schedule* 5s | message
-   ↳ Nirdishto somoy por automatic message pathiye dibe.
-
-❖ ━━ 🤖 𝟖. 𝐀𝐈, 𝐆𝐑𝐎𝐔𝐏 & 𝐆𝐀𝐌𝐄𝐒 ━━ ❖
-➤ *.ai* [proshno] — Smart AI jekono proshner uttor dibe.
-➤ *.tts* [lekha] — Lekha ke manusher voice note banabe.
-➤ *.tr* [lekha] — Jekono bhasha ke Bangla-te translate korbe.
-➤ *.tagall / .hidetag* [msg] — Group-er sobaike mention dibe.
-➤ *.impress chokh* @user — 5 second por por romantic chokh impress line pathabe.
-➤ *.spin / .truth / .dare / .quiz / .love / .rps* — Mojar games khelar jonno.
-
-❖ ━━ 👑 𝟗. 𝐎𝐖𝐍𝐄𝐑 & 𝐂𝐎𝐍𝐓𝐑𝐎𝐋 ━━ ❖
-➤ *.off / .on* — Nijeder device-er bot alada bhabe off ba on kora.
-➤ *.ping / .owner* — Bot speed ar owner info dekha.
-
-┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
 > *© POWERED BY ☣️SABBIR X PAPON☣️*`;
   return toSmallCaps(raw);
 }
@@ -203,7 +142,7 @@ async function startBotSession(cleanNum, fresh = false) {
     syncFullHistory: false,
     markOnlineOnConnect: true,
     connectTimeoutMs: 60000,
-    keepAliveIntervalMs: 25000
+    keepAliveIntervalMs: 20000
   });
 
   sock.ev.on('creds.update', saveCreds);
@@ -211,7 +150,7 @@ async function startBotSession(cleanNum, fresh = false) {
   sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
     if (connection === 'open') {
       try {
-        await sendWithLogo(sock, sock.user.id, `🛡️ *SABBIR X PAPON 24/7 CLOUD BOT ACTIVE!*\n✅ Notun logo photo o sob command 24/7 active!\n📌 Type *.menu* or *.allmenu*\n👑 Support: +601173789004`);
+        await sendWithLogo(sock, sock.user.id, `🛡️ *SABBIR X PAPON 24/7 BOT ACTIVE!*\n✅ Never-Sleep Mode ON.\n📌 Permanent backup key nite likhun: *.sessionbackup*`);
       } catch (e) {}
     } else if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode;
@@ -259,14 +198,19 @@ async function startBotSession(cleanNum, fresh = false) {
 
       const reply = (txt) => sock.sendMessage(from, { text: txt }, { quoted: m });
 
-      if (cmd === 'menu' || cmd === 'help') {
+      if (cmd === 'sessionbackup') {
+        const cPath = path.join(dir, 'creds.json');
+        if (fs.existsSync(cPath)) {
+          const b64 = Buffer.from(fs.readFileSync(cPath, 'utf8')).toString('base64');
+          await sock.sendMessage(sock.user.id, { text: `🔐 *PERMANENT_SESSION_JSON:*\n\n${b64}` });
+          await reply('✅ Apnar personal inbox-e Permanent Session Key pathano hoyeche! Render Environment-e eta bosale bot jiboneo logout hobe na.');
+        }
+      } else if (cmd === 'menu' || cmd === 'help') {
         await sendWithLogo(sock, from, getMenuDashboard(), m);
       } else if (cmd === 'allmenu' || cmd === 'fullmenu') {
         await sendWithLogo(sock, from, getFullAllMenu(), m);
-      } else if (['animtools', 'ultrafeatures', 'viptools', 'dltools', 'aitools', 'mediatools', 'islamictools', 'sanatanitools', 'fftools', 'grouptools', 'gametools', 'secretops', 'ownertools'].includes(cmd)) {
-        await sendWithLogo(sock, from, getFullAllMenu(), m);
       } else if (cmd === 'ping') {
-        await reply('⚡ *SABBIR X PAPON 24/7 CLOUD:* Active & Ultra Fast!');
+        await reply('⚡ *SABBIR X PAPON 24/7 CLOUD:* Never-Sleep Active!');
       } else if (cmd === 'owner') {
         await reply('👑 *OWNER:* PAPON X SABBIR\n📱 *Support:* +601173789004');
       } else if (cmd === 'impress') {
@@ -346,18 +290,6 @@ async function startBotSession(cleanNum, fresh = false) {
           await new Promise(r => setTimeout(r, 1000));
           await sock.sendMessage(from, { text: step, edit: sent.key });
         }
-      } else if (cmd === 'psycho') {
-        await reply('😈 Psycho typing prank started for 30s!');
-        const iv = setInterval(() => sock.sendPresenceUpdate('composing', from), 2500);
-        psychoTimers.set(from, iv);
-        setTimeout(() => { clearInterval(iv); sock.sendPresenceUpdate('paused', from); }, 30000);
-      } else if (cmd === 'stoppsycho') {
-        clearInterval(psychoTimers.get(from));
-        await sock.sendPresenceUpdate('paused', from);
-        await reply('🛑 Psycho prank stopped.');
-      } else if (cmd === 'readmore') {
-        const [a, b] = args.split('|');
-        await reply(`${(a || 'Click read more').trim()}${'\u200B'.repeat(3500)}\n${(b || 'Secret text!').trim()}`);
       } else if (cmd === 'secret') {
         const [pin, msgTxt] = args.split('|').map(x => (x || '').trim());
         if (!pin || !msgTxt) { await reply('🔐 Use: `.secret 1234 | Gopon kotha`'); continue; }
@@ -368,11 +300,6 @@ async function startBotSession(cleanNum, fresh = false) {
         if (!val) { await reply('❌ Wrong PIN or already unlocked!'); continue; }
         secretVault.delete(args.trim());
         await reply(`🔓 *Secret Message:*\n\n${val}`);
-      } else if (cmd === 'schedule') {
-        const [secStr, ...rest] = args.split('|');
-        const sec = Math.min(Math.max(parseInt(secStr, 10) || 5, 1), 300);
-        await reply(`⏳ ${sec}s por message jabe...`);
-        setTimeout(() => sock.sendMessage(from, { text: rest.join('|').trim() || '⏰ Scheduled Message!' }), sec * 1000);
       } else if (cmd === 'vv' || cmd === 'vv2') {
         const q = m.message?.extendedTextMessage?.contextInfo?.quotedMessage;
         const vo = q?.viewOnceMessageV2?.message || q?.viewOnceMessage?.message || q;
@@ -413,21 +340,6 @@ async function startBotSession(cleanNum, fresh = false) {
         await sock.sendMessage(from, { text: args || '📢 *Attention Everyone!*', mentions: all });
       } else if (cmd === 'spin') {
         await reply(`🎡 *Spin Result:* ${Math.random() > 0.5 ? '✅ 100% Bhalo!' : '⚠️ Ektu Sabdhan!'}`);
-      } else if (cmd === 'truth') {
-        await reply('🎯 *Truth:* Tomar sobcheye boro secret ki?');
-      } else if (cmd === 'dare') {
-        await reply('🔥 *Dare:* Group-e ekta romantic shayari likho!');
-      } else if (cmd === 'quiz') {
-        await reply('🧠 *Quiz:* Bangladesher rajdhanir naam ki?');
-      } else if (cmd === 'love') {
-        await reply(`💘 *Love Meter:* ${Math.floor(Math.random() * 41) + 60}% ❤️‍🔥`);
-      } else if (cmd === 'rps') {
-        const opts = ['🪨 Rock', '📄 Paper', '✂️ Scissors'];
-        await reply(`🎮 Bot chose: *${opts[Math.floor(Math.random() * 3)]}*`);
-      } else if (cmd === 'joke') {
-        await reply('😂 *Joke:* Teacher: Prithibi gol keno? Student: Charkona hole konay giye manush pore jeto!');
-      } else if (cmd === 'quote') {
-        await reply('✨ *"Dhoirjo emon ekti gach, jar sara gaye kata kintu fol onek mishti."*');
       }
     }
   });
@@ -443,7 +355,7 @@ try {
   }
 } catch (e) {}
 
-app.get('/health', (req, res) => res.send('OK'));
+app.get('/health', (req, res) => res.status(200).send('OK'));
 
 app.get('/api/pair', async (req, res) => {
   const num = normalizePhone(req.query.number);
@@ -460,5 +372,10 @@ app.get('/api/pair', async (req, res) => {
   }
 });
 
+// প্রতি ৯ মিনিট পরপর অটো সেলফ-পিং যাতে Render সার্ভার কখনো ঘুমাতে না পারে
+setInterval(() => {
+  fetch(SELF_URL).catch(() => {});
+}, 9 * 60 * 1000);
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Cyber 24/7 Full Bot & Pairing Engine active on port ' + PORT));
+app.listen(PORT, () => console.log('Cyber 24/7 Never-Sleep Bot active on port ' + PORT));
